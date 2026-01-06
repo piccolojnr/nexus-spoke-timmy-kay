@@ -1,0 +1,68 @@
+enum AccountType {
+    ASSET
+}
+
+enum TransactionType {
+    INCOME
+    EXPENSE
+    TRANSFER
+    ADJUSTMENT
+}
+
+/// Represents financial buckets within the Spoke.
+/// Balances are cached:
+/// - Balance is not authoritative.
+/// - Balance must be recomputable from transactions.
+/// - Updated only on transaction creation.
+model Account {
+    id        String      @id @default(uuid())
+    name      String
+    type      AccountType
+    balance   Decimal     @default(0) @db.Decimal(15, 2)
+    currency  String      @default("GHS")
+    isActive  Boolean     @default(true)
+    metadata  Json?
+    createdAt DateTime    @default(now())
+
+    transactions Transaction[]
+}
+
+/// Represents immutable financial events.
+/// Transactions are immutable:
+/// - Append-only.
+/// - No updates, no deletes.
+/// - Corrections = new transactions.
+///
+/// Transfer Semantics:
+/// - Transfers are represented as two transactions.
+/// - Shared transferGroup.
+/// - Different reference values.
+/// - Equal and opposite amount values.
+/// - Different accountId values.
+model Transaction {
+    id            String          @id @default(uuid())
+    accountId     String
+    type          TransactionType
+    amount        Decimal         @db.Decimal(15, 2)
+    currency      String          @default("GHS")
+    description   String?
+
+    /// Human-facing reporting fields
+    counterparty  String?
+    paymentMethod String?
+    notes         String?
+
+    status        String          @default("completed")
+    reference     String          @unique
+    transferGroup String?
+    occurredAt    DateTime
+    metadata      Json?
+    createdAt     DateTime        @default(now())
+
+    account Account @relation(fields: [accountId], references: [id])
+
+    @@index([type])
+    @@index([accountId])
+    @@index([occurredAt])
+    @@index([transferGroup])
+}

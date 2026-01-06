@@ -1,0 +1,16 @@
+model AuditLog {
+    id         String   @id @default(uuid())
+    actorId    String? // User who performed the action
+    actorEmail String? // Denormalized for safety
+    action     String // e.g. USER_CREATED, TX_CREATED
+    entityType String // User, Account, Transaction
+    entityId   String?
+    metadata   Json?
+    ipAddress  String?
+    userAgent  String?
+    createdAt  DateTime @default(now())
+
+    @@index([actorId])
+    @@index([entityType, entityId])
+    @@index([createdAt])
+}

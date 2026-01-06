@@ -1,0 +1,20 @@
+enum IntegrationLogType {
+    KPI_SNAPSHOT
+    LEDGER_EVENT
+}
+
+enum IntegrationStatus {
+    SUCCESS
+    FAILED
+}
+
+model HubIntegrationLog {
+    id         String             @id @default(uuid())
+    type       IntegrationLogType
+    reference  String // Period (YYYY-MM) or Transaction Ref
+    status     IntegrationStatus
+    details    Json? // Additional info (e.g. error message, payload summary)
+    occurredAt DateTime           @default(now())
+
+    @@index([type, occurredAt])
+}

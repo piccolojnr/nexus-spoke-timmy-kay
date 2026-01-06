@@ -1,0 +1,18 @@
+enum ClientStatus {
+    ACTIVE
+    INACTIVE
+}
+
+model Client {
+    id           String       @id @default(uuid())
+    name         String
+    primaryEmail String       @unique
+    primaryPhone String?
+    status       ClientStatus @default(ACTIVE)
+    metadata     Json?
+    createdAt    DateTime     @default(now())
+    updatedAt    DateTime     @updatedAt
+
+    @@index([status])
+    @@index([createdAt])
+}
